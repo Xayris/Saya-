@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>YKS XP System</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    margin: 0;
+}
+
+header {
+    background: #1e293b;
+    padding: 20px;
+    text-align: center;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+}
+
+button {
+    padding: 10px;
+    background: #38bdf8;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.progress {
+    height: 20px;
+    background: #334155;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 20px;
+    background: #22c55e;
+    width: 0%;
+}
+
+input {
+    transform: scale(1.3);
+    margin-right: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎮 YKS XP SYSTEM</h1>
+<p id="level">Level: 1 | XP: 0</p>
+<p id="countdown"></p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>📅 Günlük Görevler</h2>
+
+<label><input type="checkbox" onchange="addXP(this,20)"> TYT Matematik (2 saat)</label><br><br>
+<label><input type="checkbox" onchange="addXP(this,15)"> Paragraf (40-60 soru)</label><br><br>
+<label><input type="checkbox" onchange="addXP(this,20)"> AYT Matematik</label><br><br>
+<label><input type="checkbox" onchange="addXP(this,15)"> Fen (dönüşümlü)</label><br><br>
+<label><input type="checkbox" onchange="addXP(this,30)"> Deneme + analiz</label>
+
+</div>
+
+<div class="card">
+<h2>📊 XP Progress</h2>
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>📈 Net Takip (örnek)</h2>
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<script>
+
+let data = JSON.parse(localStorage.getItem("yksGame")) || {
+    xp: 0,
+    level: 1,
+    done: []
+};
+
+function updateUI() {
+    document.getElementById("level").innerText =
+    "Level: " + data.level + " | XP: " + data.xp;
+
+    let percent = (data.xp % 100);
+    document.getElementById("bar").style.width = percent + "%";
+
+    localStorage.setItem("yksGame", JSON.stringify(data));
+}
+
+function addXP(el, value) {
+    if(el.checked) {
+        data.xp += value;
+
+        if(data.xp >= data.level * 100) {
+            data.level++;
+        }
+
+        updateUI();
+    }
+}
+
+function countdown() {
+    let examDate = new Date("2026-06-20");
+    let now = new Date();
+    let diff = Math.ceil((examDate - now) / (1000*60*60*24));
+
+    document.getElementById("countdown").innerText =
+    "⏳ Sınava kalan gün: " + diff;
+}
+
+function chartBuild() {
+    let ctx = document.getElementById("chart").getContext("2d");
+
+    new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: ["Hafta1","Hafta2","Hafta3","Hafta4"],
+            datasets: [{
+                label: "Net Artışı",
+                data: [50,60,70,80],
+                borderColor: "#38bdf8"
+            }]
+        }
+    });
+}
+
+updateUI();
+countdown();
+chartBuild();
+
+</script>
+
+</body>
+</html>
